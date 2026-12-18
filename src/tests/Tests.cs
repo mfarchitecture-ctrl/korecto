@@ -293,6 +293,15 @@ namespace CorrecteurMail {
                 r.Exists = true; r.Key = "mail-B"; r.Text = "Nouveau brouillon à corriger.\r"; await r.Tick();
                 return hidden && r.Window.Visible && r.Get<TextBox>("manualInput").Text.StartsWith("Nouveau brouillon");
             } });
+            await Test("Fenêtre réduite sur un mail : reste dans la barre des tâches jusqu'au brouillon suivant", async () => { using (var r = new Rig()) {
+                await r.Tick(); r.Window.WindowState = FormWindowState.Minimized; r.Foreground = false; await r.Tick();
+                bool outside = r.Window.Visible && r.Window.WindowState == FormWindowState.Minimized;
+                r.Foreground = true; await r.Tick(); bool back = r.Window.Visible && r.Window.WindowState == FormWindowState.Minimized;
+                r.Exists = false; await r.Tick(); bool noDraft = r.Window.Visible && r.Window.WindowState == FormWindowState.Minimized;
+                r.Exists = true; await r.Tick(); bool same = r.Window.WindowState == FormWindowState.Minimized;
+                r.Key = "mail-B"; await r.Tick();
+                return outside && back && noDraft && same && r.Window.Visible && r.Window.WindowState == FormWindowState.Normal;
+            } });
             await Test("Lancement sans brouillon : fenêtre visible, pas de masquage", async () => { using (var r = new Rig()) { r.Exists = false; await r.Tick(); await r.Tick(); return r.Window.Visible && r.Get<Button>("manual").Enabled; } });
             await Test("Mode Manuel : pas de masquage sans brouillon Outlook", async () => { using (var r = new Rig()) { await r.Ready(); r.Call("SwitchMode"); r.Exists = false; await r.Tick(); return r.Window.Visible; } });
             await Test("Manuel vide : éditeur ouvert et quatre onglets permanents", () => { using (var r = new Rig()) { r.Call("SwitchMode"); var tabs = r.Get<TabControl>("textTabs"); var input = r.Get<TextBox>("manualInput"); input.AppendText("Texte tapé directement"); return Value(!input.ReadOnly && input.Text == "Texte tapé directement" && tabs.Visible && tabs.TabPages.Count == 4 && tabs.SelectedTab == r.Get<TabPage>("inputPage") && r.Runner.Calls == 0); } });

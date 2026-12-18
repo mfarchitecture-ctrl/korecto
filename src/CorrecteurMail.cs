@@ -579,11 +579,12 @@ namespace CorrecteurMail {
         private DateTime requestStarted;
         private string requestTitle;
         protected override bool ShowWithoutActivation { get { return true; } }
-        // Draft on which the user minimized Korecto: it stays minimized when that draft comes back in front.
+        // Mail on which the user minimized Korecto: it stays minimized in the taskbar until a new draft comes in front.
         private string minimizedKey;
+        private static string MailKey(string key) { return key.Split(new [] { ":selection:" }, StringSplitOptions.None)[0]; }
         protected override void OnResize(EventArgs e) {
             base.OnResize(e);
-            if (WindowState == FormWindowState.Minimized) minimizedKey = state.Key; else if (Visible) minimizedKey = null;
+            if (WindowState == FormWindowState.Minimized) minimizedKey = MailKey(state.Key);
         }
         protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Palette.ApplyCaption(this); }
         protected override void OnFormClosing(FormClosingEventArgs e) {
@@ -1066,7 +1067,7 @@ namespace CorrecteurMail {
             bool foreground = outlookForeground();
             if (!foreground && (!Visible || !ContainsFocus)) {
                 // Default Manuel: the Outlook mode lasts only while an Outlook draft is in front.
-                if (defaultManual) SwitchMode(); else if (detected) Hide();
+                if (defaultManual) SwitchMode(); else if (detected && WindowState != FormWindowState.Minimized) Hide();
                 return false;
             }
             using (var draft = readDraft()) {
@@ -1084,11 +1085,11 @@ namespace CorrecteurMail {
                     // Draft left, closed or sent: Korecto withdraws to the notification area and
                     // returns with the next draft (Manuel stays in the notification menu).
                     if (left && defaultManual) { SwitchMode(); return false; }
-                    if (left && Visible) Hide();
+                    if (left && Visible && WindowState != FormWindowState.Minimized) Hide();
                     return false;
                 }
                 detected = true;
-                if (!Visible) { ShowInTaskbar = true; if (draft.Key != minimizedKey) WindowState = FormWindowState.Normal; Show(); }
+                if (!Visible || WindowState == FormWindowState.Minimized && MailKey(draft.Key) != minimizedKey) { ShowInTaskbar = true; WindowState = FormWindowState.Normal; Show(); }
                 Observe(draft);
                 retry.Enabled = CanCorrect;
                 UpdateProposalActions();
