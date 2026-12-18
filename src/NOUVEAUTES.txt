@@ -1,3 +1,6 @@
+Version 1.0.10
+- Fenêtre réduite pendant un mail : elle reste dans la barre des tâches (au lieu de passer près de l’horloge) et ne réapparaît qu’à l’ouverture d’un nouveau brouillon.
+
 Version 1.0.9
 - Fenêtre réduite sur un mail : elle reste réduite quand vous revenez sur ce mail, et ne réapparaît qu’à l’ouverture d’un nouveau brouillon.
 
