@@ -579,6 +579,12 @@ namespace CorrecteurMail {
         private DateTime requestStarted;
         private string requestTitle;
         protected override bool ShowWithoutActivation { get { return true; } }
+        // Draft on which the user minimized Korecto: it stays minimized when that draft comes back in front.
+        private string minimizedKey;
+        protected override void OnResize(EventArgs e) {
+            base.OnResize(e);
+            if (WindowState == FormWindowState.Minimized) minimizedKey = state.Key; else if (Visible) minimizedKey = null;
+        }
         protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Palette.ApplyCaption(this); }
         protected override void OnFormClosing(FormClosingEventArgs e) {
             if (!exitRequested && e.CloseReason == CloseReason.UserClosing) {
@@ -1082,7 +1088,7 @@ namespace CorrecteurMail {
                     return false;
                 }
                 detected = true;
-                if (!Visible) { ShowInTaskbar = true; WindowState = FormWindowState.Normal; Show(); }
+                if (!Visible) { ShowInTaskbar = true; if (draft.Key != minimizedKey) WindowState = FormWindowState.Normal; Show(); }
                 Observe(draft);
                 retry.Enabled = CanCorrect;
                 UpdateProposalActions();
