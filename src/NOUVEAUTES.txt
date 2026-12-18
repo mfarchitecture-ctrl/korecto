@@ -1,3 +1,6 @@
+Version 1.0.9
+- Fenêtre réduite sur un mail : elle reste réduite quand vous revenez sur ce mail, et ne réapparaît qu’à l’ouverture d’un nouveau brouillon.
+
 Version 1.0.8
 - Installation de Claude Code : la fenêtre explique ce qui se passe (téléchargement jusqu’à 10 minutes, puis connexion dans le navigateur) et se ferme seule une fois connecté.
 
